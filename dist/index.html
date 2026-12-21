@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#222729">
+<title>Литейная 09 · Поздний свет</title>
+<link rel="stylesheet" href="./app.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<main id="world" aria-label="Литейная 09, трёхмерная сцена">
+<canvas tabindex="0" aria-label="Город. R — строгий вид сверху, C — фасад, W — пешком."></canvas>
+<div id="loading" role="status">Подготовка сцены…</div>
+<div id="hud">
+<div class="top">
+<div class="name"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M2 26V10l6-4v14h4V4l6-3v19h4V11l6-4v19Z" fill="currentColor"/></svg>ЛИТЕЙНАЯ <b>09</b></div>
+<div class="tools"><button id="quality" title="Качество изображения (V)" aria-pressed="true">Высокое</button><button id="sunset-look" type="button" title="Вечерний свет (T)" aria-label="Переключить вечернее освещение" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17h20M5 21h14M7 17a5 5 0 1 1 10 0M12 4v3M4.9 7.9l2.1 2.1m12.1-2.1L17 10"/></svg><span>Вечер</span></button><button id="facade" type="button" title="Вернуть ракурс с моста (C)" aria-label="Вернуть ракурс с моста" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="12.8" r="3.8"/></svg><span>Фасад</span></button><button id="registered-quick" type="button" title="Исходная косая камера (5)" aria-pressed="false">Референс · 5</button><button id="home"  aria-label="Строгий план сверху" title="Строгий план сверху (R)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5m0 6v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="3"/></svg></button><button id="help" aria-label="Управление" title="Управление (?)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .4-1 1-1 2m0 2v1"/></svg></button></div>
+</div>
+<div id="where" hidden role="status"></div>
+<div id="surface-state" hidden role="status" aria-live="polite"></div>
+<div id="walks" aria-label="Перейти к точке"><button data-spot="bridge">Мост</button><button data-spot="gate">Вход</button><button data-spot="street">Улица</button><button data-spot="bearing" title="Юго-западная опора (6)">Опора · 6</button><button data-spot="overlook">Галерея</button></div>
+<div id="pins" aria-label="Участки"></div>
+<div id="controls">
+<section id="district" aria-label="Застройка района">
+<div class="score" aria-live="polite"><b id="admitted"></b><span id="shortage"></span></div>
+<div id="supply"></div>
+<div class="lot-row"><button id="prev" aria-label="Предыдущий участок">‹</button><b id="lot"></b><button id="next" aria-label="Следующий участок">›</button><button id="inspect" title="Оказаться рядом с участком">На место ↗</button></div>
+<div class="build-row"><button data-tool="1" title="Жилой блок на 64 места">Жильё<small>+64 места</small></button><button data-tool="2" title="Котельная на 128 человек">Котельная<small>+128 тепла</small></button><button data-tool="3" title="Депо на 64 пассажира">Депо<small>+64 пасс.</small></button><button data-tool="0" title="Убрать постройку">Снос</button><button id="undo" aria-label="Отменить последнее изменение" title="Отменить"><svg viewBox="0 0 24 24"><path d="M10 5 4 11l6 6M4 11h11a5 5 0 0 1 0 10h-2"/></svg></button></div>
+</section>
+<button id="gate-action" type="button" hidden><kbd>E</kbd><span id="gate-verb">Открыть шлюз</span></button>
+<p id="hint"></p>
+<nav aria-label="Режим сцены">
+<button data-mode="overview" title="План сверху (1 / R)" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg>Обзор</button>
+<button data-mode="walk" title="Пешком (2)" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="m5 13 2-4 5-2 4 5h4M12 7l-2 7-5 7m5-7 5 2 2 6"/></svg>Пешком</button>
+<button data-mode="fly" title="Полёт (3)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m12 2 9 19-9-5-9 5Z"/></svg>Полёт</button>
+<button data-mode="build" title="Строительство (4)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 21h20M4 21V9h6v12m0 0V3h6v18m0-9h4v9M7 12v1m6-6v1m0 3v1m0 3v1M7 16v1"/></svg>Строить</button>
+<button id="interior-quick" data-spot="interior" title="Цех (I)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 21h18M6 21V5l6-2 6 2v16M9 21V8h6v13m-4-7h.01"/></svg>Цех</button>
+</nav></div>
+
+<div id="stick"><span></span></div>
+<div id="vertical"><button data-code="KeyE" aria-label="Выше">+</button><button data-code="KeyQ" aria-label="Ниже">−</button></div>
+<div id="notice" role="status" hidden></div>
+</div>
+<dialog id="instructions"><button aria-label="Закрыть" id="close">×</button><h2>Управление</h2>
+<section class="study-stops" aria-labelledby="study-title"><h3 id="study-title">Осмотреть материалы</h3>
+<div><button id="material-view" type="button">Фасад <small>7</small></button><button id="corner-view" type="button">Кромки лестницы <small>8</small></button>
+<button data-study="study-wall" type="button">Плиты подпорной стены</button><button data-study="study-snow" type="button">Наст у опоры</button>
+<button data-study="study-bridge" type="button">Сугроб на мосту</button><button data-study="study-roof" type="button">Кромка кровли</button>
+<button data-study="study-plate" type="button">Стальной лист</button><button data-study="study-shaft" type="button">Цилиндрическая опора</button></div>
+</section><dl><dt>1 · 2 · 3</dt><dd>План сверху, пешком, полёт</dd><dt>7 · 8</dt><dd>Фасад для сравнения материалов · кромка лестницы</dd><dt>6</dt><dd>Пешком у юго-западной опоры</dd><dt>4 · B</dt><dd>Строительство</dd><dt>I</dt><dd>Сразу в цех</dd><dt>E</dt><dd>Открыть или закрыть шлюз рядом с проёмом</dd><dt>W A S D</dt><dd>Движение</dd><dt>Shift</dt><dd>Ускориться</dd><dt>Q · E</dt><dd>Ниже и выше в режиме полёта</dd><dt>Мышь</dt><dd>На плане перетаскивание сдвигает карту, колесо меняет масштаб. На фасаде перетаскивание поворачивает камеру</dd><dt>R</dt><dd>Строгий вид сверху без наклона и поворота</dd><dt>C</dt><dd>Фасад с моста. Снова C, чтобы вернуть начальный ракурс</dd><dt>T</dt><dd>Сравнить дневной и вечерний свет с одной точки</dd><dt>V</dt><dd>Высокое или облегчённое качество</dd><dt>U</dt><dd>Закрепить разрешение высокого режима, если WebGL позволяет</dd><dt>H</dt><dd>Скрыть или вернуть интерфейс</dd><dt>M</dt><dd>Включить или отключить атмосферный звук</dd></dl>
+<p id="cpu-advice" hidden><strong>Показана упрощённая схема.</strong> Браузер не предоставил WebGL 2: освещение, отражения и подробные материалы сейчас не видны. Для полной версии откройте скачанный HTML в настольном браузере с доступным аппаратным ускорением.</p>
+<p>Для смены из 192 человек нужны жильё, тепло и транспорт. Выберите участок и тип здания. Повторный выбор заменит постройку. Изменения остаются в этом браузере.</p><p>На телефоне двигайтесь левым джойстиком, осматривайтесь правой рукой.</p>
+<button id="registered-view" type="button" title="Показать исходную косую проекцию (5)">Референс · 5</button>
+<button id="sound" type="button" aria-pressed="false">Звук: выключен</button><button id="render-size" type="button" aria-pressed="false">Разрешение: авто</button>
+<button id="max-light" type="button" aria-pressed="false" title="Точнее тени у земли и объёмные облака. Нагрузка на видеокарту возрастёт.">Тени и облака: стандарт (X)</button>
+</dialog>
+</main><script type="module" src="./main.js"></script>
+</body></html>

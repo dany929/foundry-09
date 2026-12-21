@@ -1,0 +1,1 @@
+{"name":"foundry-09-dawn","private":true,"type":"module","scripts":{"pack":"node pack-offline.mjs"},"devDependencies":{"esbuild":"0.25.12"}}
